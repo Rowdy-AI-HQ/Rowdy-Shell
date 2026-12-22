@@ -1,0 +1,25 @@
+{
+  // Rowdy-Shell on Cloudflare Containers: real Linux node-pty server.
+  // Deploy: npx wrangler deploy   (requires Containers enabled on the account;
+  // if the account is on Workers Free, Cloudflare will require Workers Paid.)
+  // Secret: npx wrangler secret put ROWDYX_TOKEN
+  "name": "rowdy-shell",
+  "main": "src/container-worker.js",
+  "compatibility_date": "2025-09-01",
+  "containers": [
+    {
+      "class_name": "RowdyShellContainer",
+      "image": "./Dockerfile",
+      "max_instances": 2,
+      "instance_type": "lite"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "ROWDY_SHELL", "class_name": "RowdyShellContainer" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["RowdyShellContainer"] }
+  ]
+}
