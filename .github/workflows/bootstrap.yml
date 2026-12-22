@@ -1,0 +1,25 @@
+name: bootstrap
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: node tools/bootstrap.mjs
+      - run: npm install --no-audit --no-fund
+      - name: Verify local shell pty pwd/echo/Ctrl+C + vim/htop present in Docker
+        run: |
+          npm test
+          docker build -t rowdy-shell .
+          docker run --rm rowdy-shell sh -lc "command -v vim; command -v htop; command -v zsh"
+      - name: Commit generated files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- ':!node_modules' ':!package-lock.json'
+          if git diff --cached --quiet; then echo nothing; else git commit -m "Bootstrap Rowdy-Shell Linux shell" && git push; fi
